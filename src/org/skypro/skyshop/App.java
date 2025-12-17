@@ -1,75 +1,105 @@
 package org.skypro.skyshop;
 
-import org.skypro.skyshop.product.Product;
+import org.skypro.skyshop.product.*;
 import org.skypro.skyshop.basket.ProductBasket;
 
 public class App {
     public static void main(String[] args) {
-        // Создание продуктов
-        Product product1 = new Product("Молоко", 80);
-        Product product2 = new Product("Хлеб", 50);
-        Product product3 = new Product("Яйца", 120);
-        Product product4 = new Product("Сыр", 200);
-        Product product5 = new Product("Колбаса", 300);
-        Product product6 = new Product("Шоколад", 100);
+        System.out.println("=== Интернет-магазин SkyShop ===");
+        System.out.println("=== Демонстрация новой системы товаров ===\n");
+
+        // Создание товаров разных типов
+        SimpleProduct milk = new SimpleProduct("Молоко", 80);
+        SimpleProduct bread = new SimpleProduct("Хлеб", 50);
+
+        DiscountedProduct cheese = new DiscountedProduct("Сыр", 300, 20); // Скидка 20%
+        DiscountedProduct chocolate = new DiscountedProduct("Шоколад", 120, 15); // Скидка 15%
+
+        FixPriceProduct salt = new FixPriceProduct("Соль");
+        FixPriceProduct sugar = new FixPriceProduct("Сахар");
 
         // Создание корзины
         ProductBasket basket = new ProductBasket();
 
-        System.out.println("=== Демонстрация работы корзины ===");
-        System.out.println();
+        // 1. Добавление обычных товаров
+        System.out.println("1. Добавление обычных товаров:");
+        basket.addProduct(milk);
+        basket.addProduct(bread);
 
-        // 1. Добавление продукта в корзину
-        System.out.println("1. Добавление продукта в корзину:");
-        basket.addProduct(product1);
-        System.out.println("Добавлен: " + product1.getName());
+        // 2. Добавление товаров со скидкой
+        System.out.println("\n2. Добавление товаров со скидкой:");
+        basket.addProduct(cheese);
+        basket.addProduct(chocolate);
 
-        // 2. Добавление продукта в заполненную корзину
-        System.out.println("\n2. Заполнение корзины:");
-        basket.addProduct(product2);
-        basket.addProduct(product3);
-        basket.addProduct(product4);
-        basket.addProduct(product5);
+        // 3. Добавление товаров с фиксированной ценой
+        System.out.println("\n3. Добавление товаров с фиксированной ценой:");
+        basket.addProduct(salt);
+        basket.addProduct(sugar);
 
-        System.out.println("\nПопытка добавить в заполненную корзину:");
-        basket.addProduct(product6); // Должно появиться сообщение об ошибке
-
-        // 3. Печать содержимого корзины с несколькими товарами
-        System.out.println("\n3. Содержимое корзины:");
+        // 4. Печать содержимого корзины с новым форматом
+        System.out.println("\n4. Печать содержимого корзины:");
         basket.printBasketContents();
 
-        // 4. Получение стоимости корзины с несколькими товарами
-        System.out.println("\n4. Стоимость корзины: " + basket.getTotalCost() + " руб.");
+        // 5. Проверка специальных товаров
+        System.out.println("\n5. Количество специальных товаров: " + basket.getSpecialProductCount());
 
-        // 5. Поиск товара, который есть в корзине
-        System.out.println("\n5. Поиск товара 'Хлеб': " + basket.containsProductByName("Хлеб"));
+        // 6. Демонстрация удаления товара
+        System.out.println("\n6. Удаление товара 'Хлеб':");
+        basket.removeProductByName("Хлеб");
 
-        // 6. Поиск товара, которого нет в корзине
-        System.out.println("   Поиск товара 'Шоколад': " + basket.containsProductByName("Шоколад"));
+        // 7. Печать после удаления
+        System.out.println("\n7. Содержимое корзины после удаления:");
+        basket.printBasketContents();
 
-        // 7. Очистка корзины
-        System.out.println("\n6. Очистка корзины...");
+        // 8. Поиск товаров
+        System.out.println("\n8. Поиск товаров:");
+        System.out.println("Есть ли 'Сыр' в корзине? " + basket.containsProductByName("Сыр"));
+        System.out.println("Есть ли 'Масло' в корзине? " + basket.containsProductByName("Масло"));
+
+        // 9. Получение самого дорогого товара
+        System.out.println("\n9. Самый дорогой товар:");
+        Product mostExpensive = basket.getMostExpensiveProduct();
+        if (mostExpensive != null) {
+            System.out.println(mostExpensive.toString());
+        }
+
+        // 10. Сортировка товаров по цене
+        System.out.println("\n10. Сортировка товаров по цене:");
+        basket.sortProductsByPrice();
+        basket.printBasketContents();
+
+        // 11. Очистка корзины и проверка
+        System.out.println("\n11. Очистка корзины:");
         basket.clearBasket();
 
-        // 8. Печать содержимого пустой корзины
-        System.out.println("\n7. Содержимое пустой корзины:");
+        System.out.println("\n12. Проверка пустой корзины:");
         basket.printBasketContents();
+        System.out.println("Количество товаров: " + basket.getProductCount());
+        System.out.println("Стоимость корзины: " + basket.getTotalCost());
 
-        // 9. Получение стоимости пустой корзины
-        System.out.println("\n8. Стоимость пустой корзины: " + basket.getTotalCost() + " руб.");
-
-        // 10. Поиск товара по имени в пустой корзине
-        System.out.println("\n9. Поиск 'Молоко' в пустой корзине: " + basket.containsProductByName("Молоко"));
-
-        // Дополнительная демонстрация
-        System.out.println("\n=== Создание новой корзины для демонстрации ===");
+        // 13. Создание еще одной корзины для демонстрации
+        System.out.println("\n=== Создание второй корзины ===");
         ProductBasket basket2 = new ProductBasket();
 
-        basket2.addProduct(new Product("Чай", 150));
-        basket2.addProduct(new Product("Кофе", 350));
+        basket2.addProduct(new DiscountedProduct("Вино", 1000, 30));
+        basket2.addProduct(new SimpleProduct("Вода", 40));
+        basket2.addProduct(new FixPriceProduct("Перец"));
 
         System.out.println("\nСодержимое второй корзины:");
         basket2.printBasketContents();
-        System.out.println("Стоимость: " + basket2.getTotalCost() + " руб.");
+
+        // Демонстрация полиморфизма
+        System.out.println("\n=== Демонстрация полиморфизма ===");
+        Product[] allProducts = {
+                new SimpleProduct("Масло", 150),
+                new DiscountedProduct("Кофе", 500, 10),
+                new FixPriceProduct("Лавровый лист")
+        };
+
+        System.out.println("\nВсе товары в массиве:");
+        for (Product product : allProducts) {
+            System.out.println("- " + product.toString() +
+                    " (специальный: " + product.isSpecial() + ")");
+        }
     }
 }
