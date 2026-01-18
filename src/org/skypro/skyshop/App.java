@@ -1,105 +1,67 @@
 package org.skypro.skyshop;
 
+import org.skypro.skyshop.category.ProductCategory;
+import org.skypro.skyshop.content.Article;
 import org.skypro.skyshop.product.*;
-import org.skypro.skyshop.basket.ProductBasket;
+import org.skypro.skyshop.search.SearchEngine;
+import org.skypro.skyshop.search.Searchable;
+
+import java.util.Arrays;
 
 public class App {
     public static void main(String[] args) {
-        System.out.println("=== Интернет-магазин SkyShop ===");
-        System.out.println("=== Демонстрация новой системы товаров ===\n");
+        System.out.println("=== Поиск в интернет‑магазине SkyShop ===\n");
 
-        // Создание товаров разных типов
-        SimpleProduct milk = new SimpleProduct("Молоко", 80);
-        SimpleProduct bread = new SimpleProduct("Хлеб", 50);
+        // Создаём товары
+        SimpleProduct milk = new SimpleProduct("Молоко", 80, ProductCategory.FOOD);
+        SimpleProduct soap = new SimpleProduct("Мыло", 60, ProductCategory.BEAUTY);
+        DiscountedProduct cheese = new DiscountedProduct("Сыр", ProductCategory.FOOD, 300, 20);
 
-        DiscountedProduct cheese = new DiscountedProduct("Сыр", 300, 20); // Скидка 20%
-        DiscountedProduct chocolate = new DiscountedProduct("Шоколад", 120, 15); // Скидка 15%
+        // Создаём статьи
+        Article article1 = new Article("Польза молока", "Молоко содержит кальций и витамины.");
+        Article article2 = new Article("Как выбрать мыло", "Смотрите на состав и pH.");
+        Article article3 = new Article("Как выбрать сыр", "Смотрите на состав и pH.");
+        // Создаём поисковый движок (вместимость 10 элементов)
+        SearchEngine engine = new SearchEngine(10);
 
-        FixPriceProduct salt = new FixPriceProduct("Соль");
-        FixPriceProduct sugar = new FixPriceProduct("Сахар");
+        // Добавляем товары в поиск
+        engine.add(milk);
+        engine.add(soap);
+        engine.add(cheese);
 
-        // Создание корзины
-        ProductBasket basket = new ProductBasket();
+        // Добавляем статьи в поиск
+        engine.add(article1);
+        engine.add(article2);
+        engine.add(article3);
 
-        // 1. Добавление обычных товаров
-        System.out.println("1. Добавление обычных товаров:");
-        basket.addProduct(milk);
-        basket.addProduct(bread);
+        // Тестируем поиск с разными запросами
+        System.out.println("1. Поиск по запросу 'молоко':");
+        Searchable[] results1 = engine.search("молоко");
+        System.out.println(Arrays.toString(results1));
 
-        // 2. Добавление товаров со скидкой
-        System.out.println("\n2. Добавление товаров со скидкой:");
-        basket.addProduct(cheese);
-        basket.addProduct(chocolate);
+        System.out.println("\n2. Поиск по запросу 'сыр':");
+        Searchable[] results2 = engine.search("сыр");
+        System.out.println(Arrays.toString(results2));
 
-        // 3. Добавление товаров с фиксированной ценой
-        System.out.println("\n3. Добавление товаров с фиксированной ценой:");
-        basket.addProduct(salt);
-        basket.addProduct(sugar);
+        System.out.println("\n3. Поиск по запросу 'состав':");
+        Searchable[] results3 = engine.search("состав");
+        System.out.println(Arrays.toString(results3));
 
-        // 4. Печать содержимого корзины с новым форматом
-        System.out.println("\n4. Печать содержимого корзины:");
-        basket.printBasketContents();
 
-        // 5. Проверка специальных товаров
-        System.out.println("\n5. Количество специальных товаров: " + basket.getSpecialProductCount());
+        System.out.println("\n4. Поиск по запросу 'техника' (нет совпадений):");
+        Searchable[] results4 = engine.search("техника");
+        System.out.println(Arrays.toString(results4));
 
-        // 6. Демонстрация удаления товара
-        System.out.println("\n6. Удаление товара 'Хлеб':");
-        basket.removeProductByName("Хлеб");
 
-        // 7. Печать после удаления
-        System.out.println("\n7. Содержимое корзины после удаления:");
-        basket.printBasketContents();
+        System.out.println("\n5. Поиск по пустому запросу:");
+        Searchable[] results5 = engine.search("");
+        System.out.println(Arrays.toString(results5));
 
-        // 8. Поиск товаров
-        System.out.println("\n8. Поиск товаров:");
-        System.out.println("Есть ли 'Сыр' в корзине? " + basket.containsProductByName("Сыр"));
-        System.out.println("Есть ли 'Масло' в корзине? " + basket.containsProductByName("Масло"));
 
-        // 9. Получение самого дорогого товара
-        System.out.println("\n9. Самый дорогой товар:");
-        Product mostExpensive = basket.getMostExpensiveProduct();
-        if (mostExpensive != null) {
-            System.out.println(mostExpensive.toString());
-        }
-
-        // 10. Сортировка товаров по цене
-        System.out.println("\n10. Сортировка товаров по цене:");
-        basket.sortProductsByPrice();
-        basket.printBasketContents();
-
-        // 11. Очистка корзины и проверка
-        System.out.println("\n11. Очистка корзины:");
-        basket.clearBasket();
-
-        System.out.println("\n12. Проверка пустой корзины:");
-        basket.printBasketContents();
-        System.out.println("Количество товаров: " + basket.getProductCount());
-        System.out.println("Стоимость корзины: " + basket.getTotalCost());
-
-        // 13. Создание еще одной корзины для демонстрации
-        System.out.println("\n=== Создание второй корзины ===");
-        ProductBasket basket2 = new ProductBasket();
-
-        basket2.addProduct(new DiscountedProduct("Вино", 1000, 30));
-        basket2.addProduct(new SimpleProduct("Вода", 40));
-        basket2.addProduct(new FixPriceProduct("Перец"));
-
-        System.out.println("\nСодержимое второй корзины:");
-        basket2.printBasketContents();
-
-        // Демонстрация полиморфизма
-        System.out.println("\n=== Демонстрация полиморфизма ===");
-        Product[] allProducts = {
-                new SimpleProduct("Масло", 150),
-                new DiscountedProduct("Кофе", 500, 10),
-                new FixPriceProduct("Лавровый лист")
-        };
-
-        System.out.println("\nВсе товары в массиве:");
-        for (Product product : allProducts) {
-            System.out.println("- " + product.toString() +
-                    " (специальный: " + product.isSpecial() + ")");
-        }
+        // Демонстрация getStringRepresentation()
+        System.out.println("\n6. Примеры строкового представления:");
+        System.out.println(milk.getStringRepresentation());
+        System.out.println(article1.getStringRepresentation());
     }
 }
+

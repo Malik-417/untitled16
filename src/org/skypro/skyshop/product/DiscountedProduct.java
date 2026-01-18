@@ -1,14 +1,17 @@
 package org.skypro.skyshop.product;
 
+import org.skypro.skyshop.category.ProductCategory;
+
 public class DiscountedProduct extends Product {
     private final int basePrice;
     private final int discountPercent;
 
-    public DiscountedProduct(String name, int basePrice, int discountPercent) {
-        super(name);
+    public DiscountedProduct(String name, ProductCategory category, int basePrice, int discountPercent) {
+        super(name, category); // Передаём name и category в родительский конструктор
         this.basePrice = basePrice;
         this.discountPercent = discountPercent;
     }
+
 
     @Override
     public int getPrice() {

@@ -1,10 +1,12 @@
 package org.skypro.skyshop.product;
 
+import org.skypro.skyshop.category.ProductCategory;
+
 public class FixPriceProduct extends Product {
     private static final int FIXED_PRICE = 100; // Фиксированная цена
 
-    public FixPriceProduct(String name) {
-        super(name);
+    public FixPriceProduct(String name, ProductCategory category) {
+        super(name, category); // Передаём оба параметра
     }
 
     @Override

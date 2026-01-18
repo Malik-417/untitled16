@@ -1,23 +1,40 @@
 package org.skypro.skyshop.product;
 
-public abstract class Product {
-    private final String name;
+import org.skypro.skyshop.category.ProductCategory;
+import org.skypro.skyshop.search.Searchable;
 
-    public Product(String name) {
+
+public abstract class Product implements Searchable {
+    private final String name;
+    private final ProductCategory category;
+
+    public Product(String name, ProductCategory category) {
         this.name = name;
+        this.category = category;
     }
 
+    @Override
     public String getName() {
         return name;
     }
 
-    // Абстрактный метод для получения цены
-    public abstract int getPrice();
-
-    // Метод для проверки, является ли товар специальным
-    public boolean isSpecial() {
-        return false;
+    @Override
+    public String getSearchTerm() {
+        return name; // Поиск только по названию товара
     }
+
+    @Override
+    public String getContentType() {
+        return "PRODUCT";
+    }
+
+    @Override
+    public String getStringRepresentation() {
+        return getName() + " — " + getContentType() + " [" + category.getDisplayName() + "]";
+    }
+
+    public abstract int getPrice();
+    public boolean isSpecial() { return false; }
 
     @Override
     public String toString() {
