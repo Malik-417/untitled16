@@ -106,5 +106,122 @@ public class App {
         System.out.println("\nОчистка корзины:");
         basket.printBasketContents();
         System.out.println("Корзина пуста: " + (basket.getProductCount() == 0));
+
+        // Демонстрация проверки данных
+        System.out.println("\n=== Демонстрация проверки данных ===");
+
+        // Проверка названия товара (null)
+        try {
+            new SimpleProduct(null, 100, ProductCategory.FOOD);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка при создании товара: " + e.getMessage());
+        }
+
+        // Проверка названия товара (пустая строка)
+        try {
+            new SimpleProduct("", 100, ProductCategory.FOOD);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка при создании товара: " + e.getMessage());
+        }
+
+        // Проверка названия товара (только пробелы)
+        try {
+            new SimpleProduct("   ", 100, ProductCategory.FOOD);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка при создании товара: " + e.getMessage());
+        }
+
+        // Проверка цены товара (0)
+        try {
+            new SimpleProduct("Товар", 0, ProductCategory.FOOD);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка при создании товара: " + e.getMessage());
+        }
+
+        // Проверка цены товара (отрицательная)
+        try {
+            new SimpleProduct("Товар", -50, ProductCategory.FOOD);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка при создании товара: " + e.getMessage());
+        }
+
+        // Проверка базовой цены (0)
+        try {
+            new DiscountedProduct("Товар", ProductCategory.FOOD, 0, 10);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка при создании товара со скидкой: " + e.getMessage());
+        }
+
+        // Проверка базовой цены (отрицательная)
+        try {
+            new DiscountedProduct("Товар", ProductCategory.FOOD, -100, 10);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка при создании товара со скидкой: " + e.getMessage());
+        }
+
+        // Проверка процента скидки (меньше 0)
+        try {
+            new DiscountedProduct("Товар", ProductCategory.FOOD, 100, -5);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка при создании товара со скидкой: " + e.getMessage());
+        }
+
+        // Проверка процента скидки (больше 100)
+        try {
+            new DiscountedProduct("Товар", ProductCategory.FOOD, 100, 105);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка при создании товара со скидкой: " + e.getMessage());
+        }
+
+        // Проверка названия статьи (null)
+        try {
+            new Article(null, "Текст статьи");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка при создании статьи: " + e.getMessage());
+        }
+
+        // Проверка названия статьи (пустая строка)
+        try {
+            new Article("", "Текст статьи");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка при создании статьи: " + e.getMessage());
+        }
+
+        // Проверка названия статьи (только пробелы)
+        try {
+            new Article("   ", "Текст статьи");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка при создании статьи: " + e.getMessage());
+        }
+
+        // Проверка текста статьи (null)
+        try {
+            new Article("Название статьи", null);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка при создании статьи: " + e.getMessage());
+        }
+
+        // Тестирование поиска самого подходящего элемента
+        System.out.println("\n=== Тестирование поиска самого подходящего элемента ===");
+
+        // Добавляем дополнительные статьи для тестирования
+        Article article4 = new Article("Молоко", "Молоко - полезный продукт. Молоко содержит кальций. Молоко укрепляет кости.");
+        Article article5 = new Article("Сыр", "Сыр - вкусный продукт. Сыр содержит белок. Сыр можно есть с хлебом.");
+        engine.add(article4);
+        engine.add(article5);
+
+        // Тестируем поиск самого подходящего элемента
+        Searchable bestMatch1 = engine.findBestMatch("молоко");
+        System.out.println("Самый подходящий элемент для 'молоко': " + (bestMatch1 != null ? bestMatch1.getName() : "не найден"));
+
+        Searchable bestMatch2 = engine.findBestMatch("сыр");
+        System.out.println("Самый подходящий элемент для 'сыр': " + (bestMatch2 != null ? bestMatch2.getName() : "не найден"));
+
+        Searchable bestMatch3 = engine.findBestMatch("состав");
+        System.out.println("Самый подходящий элемент для 'состав': " + (bestMatch3 != null ? bestMatch3.getName() : "не найден"));
+
+        Searchable bestMatch4 = engine.findBestMatch("");
+        System.out.println("Самый подходящий элемент для пустого запроса: " + (bestMatch4 != null ? bestMatch4.getName() : "не найден"));
+
     }
 }

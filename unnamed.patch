@@ -1,0 +1,140 @@
+Index: src/org/skypro/skyshop/product/DiscountedProduct.java
+===================================================================
+diff --git a/src/org/skypro/skyshop/product/DiscountedProduct.java b/src/org/skypro/skyshop/product/DiscountedProduct.java
+--- a/src/org/skypro/skyshop/product/DiscountedProduct.java	(revision ee34d3f27bdfd634050e95d6d61a09417881bf0e)
++++ b/src/org/skypro/skyshop/product/DiscountedProduct.java	(revision a698528d12102a95ed285d1c3156cc57e976589f)
+@@ -1,15 +1,18 @@
+ package org.skypro.skyshop.product;
+ 
++import org.skypro.skyshop.category.ProductCategory;
++
+ public class DiscountedProduct extends Product {
+     private final int basePrice;
+     private final int discountPercent;
+ 
+-    public DiscountedProduct(String name, int basePrice, int discountPercent) {
+-        super(name);
++    public DiscountedProduct(String name, ProductCategory category, int basePrice, int discountPercent) {
++        super(name, category); // Передаём name и category в родительский конструктор
+         this.basePrice = basePrice;
+         this.discountPercent = discountPercent;
+     }
+ 
++
+     @Override
+     public int getPrice() {
+         return basePrice - (basePrice * discountPercent / 100);
+Index: src/org/skypro/skyshop/product/FixPriceProduct.java
+===================================================================
+diff --git a/src/org/skypro/skyshop/product/FixPriceProduct.java b/src/org/skypro/skyshop/product/FixPriceProduct.java
+--- a/src/org/skypro/skyshop/product/FixPriceProduct.java	(revision ee34d3f27bdfd634050e95d6d61a09417881bf0e)
++++ b/src/org/skypro/skyshop/product/FixPriceProduct.java	(revision a698528d12102a95ed285d1c3156cc57e976589f)
+@@ -1,10 +1,12 @@
+ package org.skypro.skyshop.product;
+ 
++import org.skypro.skyshop.category.ProductCategory;
++
+ public class FixPriceProduct extends Product {
+     private static final int FIXED_PRICE = 100; // Фиксированная цена
+ 
+-    public FixPriceProduct(String name) {
+-        super(name);
++    public FixPriceProduct(String name, ProductCategory category) {
++        super(name, category); // Передаём оба параметра
+     }
+ 
+     @Override
+Index: src/org/skypro/skyshop/product/Product.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/org/skypro/skyshop/product/Product.java b/src/org/skypro/skyshop/product/Product.java
+--- a/src/org/skypro/skyshop/product/Product.java	(revision ee34d3f27bdfd634050e95d6d61a09417881bf0e)
++++ b/src/org/skypro/skyshop/product/Product.java	(revision a698528d12102a95ed285d1c3156cc57e976589f)
+@@ -1,26 +1,43 @@
+ package org.skypro.skyshop.product;
+ 
+-public abstract class Product {
++import org.skypro.skyshop.category.ProductCategory;
++import org.skypro.skyshop.search.Searchable;
++
++
++public abstract class Product implements Searchable {
+     private final String name;
++    private final ProductCategory category;
+ 
+-    public Product(String name) {
++    public Product(String name, ProductCategory category) {
+         this.name = name;
++        this.category = category;
+     }
+ 
++    @Override
+     public String getName() {
+         return name;
+     }
+ 
+-    // Абстрактный метод для получения цены
++    @Override
++    public String getSearchTerm() {
++        return name; // Поиск только по названию товара
++    }
++
++    @Override
++    public String getContentType() {
++        return "PRODUCT";
++    }
++
++    @Override
++    public String getStringRepresentation() {
++        return getName() + " — " + getContentType() + " [" + category.getDisplayName() + "]";
++    }
++
+     public abstract int getPrice();
+-
+-    // Метод для проверки, является ли товар специальным
+-    public boolean isSpecial() {
+-        return false;
+-    }
++    public boolean isSpecial() { return false; }
+ 
+     @Override
+     public String toString() {
+         return name + ": " + getPrice();
+     }
+-}
+\ No newline at end of file
++}
+Index: src/org/skypro/skyshop/product/SimpleProduct.java
+===================================================================
+diff --git a/src/org/skypro/skyshop/product/SimpleProduct.java b/src/org/skypro/skyshop/product/SimpleProduct.java
+--- a/src/org/skypro/skyshop/product/SimpleProduct.java	(revision ee34d3f27bdfd634050e95d6d61a09417881bf0e)
++++ b/src/org/skypro/skyshop/product/SimpleProduct.java	(revision a698528d12102a95ed285d1c3156cc57e976589f)
+@@ -1,10 +1,12 @@
+ package org.skypro.skyshop.product;
+ 
++import org.skypro.skyshop.category.ProductCategory;
++
+ public class SimpleProduct extends Product {
+     private final int price;
+ 
+-    public SimpleProduct(String name, int price) {
+-        super(name);
++    public SimpleProduct(String name, int price, ProductCategory category) {
++        super(name, category);
+         this.price = price;
+     }
+ 
+@@ -12,9 +14,4 @@
+     public int getPrice() {
+         return price;
+     }
+-
+-    @Override
+-    public String toString() {
+-        return getName() + ": " + getPrice();
+-    }
+-}
+\ No newline at end of file
++}
