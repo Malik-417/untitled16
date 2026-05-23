@@ -9,6 +9,7 @@ import org.skypro.skyshop.search.Searchable;
 import org.skypro.skyshop.basket.ProductBasket;
 
 import java.util.Arrays;
+import java.util.List;
 
 public class App {
     public static void main(String[] args) {
