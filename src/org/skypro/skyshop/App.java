@@ -2,6 +2,7 @@ package org.skypro.skyshop;
 
 import org.skypro.skyshop.category.ProductCategory;
 import org.skypro.skyshop.content.Article;
+import org.skypro.skyshop.exception.BestResultNotFoundException;
 import org.skypro.skyshop.product.*;
 import org.skypro.skyshop.search.SearchEngine;
 import org.skypro.skyshop.search.Searchable;
@@ -211,17 +212,33 @@ public class App {
         engine.add(article5);
 
         // Тестируем поиск самого подходящего элемента
-        Searchable bestMatch1 = engine.findBestMatch("молоко");
-        System.out.println("Самый подходящий элемент для 'молоко': " + (bestMatch1 != null ? bestMatch1.getName() : "не найден"));
+        try {
+            Searchable bestMatch1 = engine.findBestMatch("молоко");
+            System.out.println("Самый подходящий элемент для 'молоко': " + bestMatch1.getName());
+        } catch (BestResultNotFoundException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
 
-        Searchable bestMatch2 = engine.findBestMatch("сыр");
-        System.out.println("Самый подходящий элемент для 'сыр': " + (bestMatch2 != null ? bestMatch2.getName() : "не найден"));
+        try {
+            Searchable bestMatch2 = engine.findBestMatch("сыр");
+            System.out.println("Самый подходящий элемент для 'сыр': " + bestMatch2.getName());
+        } catch (BestResultNotFoundException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
 
-        Searchable bestMatch3 = engine.findBestMatch("состав");
-        System.out.println("Самый подходящий элемент для 'состав': " + (bestMatch3 != null ? bestMatch3.getName() : "не найден"));
+        try {
+            Searchable bestMatch3 = engine.findBestMatch("состав");
+            System.out.println("Самый подходящий элемент для 'состав': " + bestMatch3.getName());
+        } catch (BestResultNotFoundException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
 
-        Searchable bestMatch4 = engine.findBestMatch("");
-        System.out.println("Самый подходящий элемент для пустого запроса: " + (bestMatch4 != null ? bestMatch4.getName() : "не найден"));
+        try {
+            Searchable bestMatch4 = engine.findBestMatch("");
+            System.out.println("Самый подходящий элемент для пустого запроса: " + bestMatch4.getName());
+        } catch (BestResultNotFoundException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
 
     }
 }
