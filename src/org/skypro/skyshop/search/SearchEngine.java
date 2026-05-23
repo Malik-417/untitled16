@@ -2,61 +2,52 @@ package org.skypro.skyshop.search;
 
 import org.skypro.skyshop.exception.BestResultNotFoundException;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Движок для поиска по объектам типа Searchable.
  */
 public class SearchEngine {
-    private final Searchable[] searchableItems;
-    private int size;
+    private final List<Searchable> searchableItems;
 
-    public SearchEngine(int capacity) {
-        this.searchableItems = new Searchable[capacity];
-        this.size = 0;
+    public SearchEngine() {
+        this.searchableItems = new ArrayList<>();
     }
 
     public void add(Searchable item) {
         if (item == null) {
             throw new IllegalArgumentException("Нельзя добавить null");
         }
-        if (size >= searchableItems.length) {
-            System.out.println("Массив переполнен, не могу добавить: " + item.getName());
-            return;
-        }
-        searchableItems[size] = item;
-        size++;
+        searchableItems.add(item);
     }
 
-    public Searchable[] search(String query) {
+    public List<Searchable> search(String query) {
         if (query == null || query.trim().isEmpty()) {
-            return new Searchable[5];
+            return new ArrayList<>();
         }
 
-        Searchable[] results = new Searchable[5];
-        int count = 0;
-
-        for (int i = 0; i < size; i++) {
-            Searchable item = searchableItems[i];
+        List<Searchable> results = new ArrayList<>();
+        
+        for (Searchable item : searchableItems) {
             if (item.getSearchTerm().toLowerCase()
                     .contains(query.toLowerCase())) {
-                results[count] = item;
-                count++;
-                if (count == 5) break;
+                results.add(item);
             }
         }
-
+        
         return results;
     }
 
     public Searchable findBestMatch(String search) throws BestResultNotFoundException {
         if (search == null || search.trim().isEmpty()) {
-            throw new BestResultNotFoundException(search);
+            throw new BestResultNotFoundException("Не найдено подходящего результата для запроса: '" + search + "'");
         }
 
         Searchable bestMatch = null;
         int maxCount = 0;
 
-        for (int i = 0; i < size; i++) {
-            Searchable item = searchableItems[i];
+        for (Searchable item : searchableItems) {
             String searchTerm = item.getSearchTerm();
 
             int count = countOccurrences(searchTerm.toLowerCase(), search.toLowerCase());
@@ -68,7 +59,7 @@ public class SearchEngine {
         }
 
         if (bestMatch == null) {
-            throw new BestResultNotFoundException(search);
+            throw new BestResultNotFoundException("Не найдено подходящего результата для запроса: '" + search + "'");
         }
         
         return bestMatch;

@@ -2,52 +2,59 @@ package org.skypro.skyshop.basket;
 
 import org.skypro.skyshop.product.Product;
 
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
 public class ProductBasket {
-    private static final int BASKET_CAPACITY = 10;
-    private final Product[] products;
-    private int productCount;
+    private final List<Product> products;
 
     public ProductBasket() {
-        this.products = new Product[BASKET_CAPACITY]; // BASKET_CAPACITY — константа, например, 10
-        this.productCount = 0;
+        this.products = new ArrayList<>();
     }
 
 
     // Метод добавления продукта в корзину
     public void addProduct(Product product) {
-        if (productCount >= BASKET_CAPACITY) {
-            System.out.println("Невозможно добавить продукт. Корзина полна.");
+        if (product == null) {
+            System.out.println("Нельзя добавить null продукт");
             return;
         }
-
-        products[productCount] = product;
-        productCount++;
+        products.add(product);
         System.out.println("Добавлен товар: " + product.getName());
     }
 
     // Метод удаления продукта по имени
-    public boolean removeProductByName(String productName) {
-        for (int i = 0; i < productCount; i++) {
-            if (products[i].getName().equalsIgnoreCase(productName)) {
-                // Сдвигаем все элементы после удаленного
-                for (int j = i; j < productCount - 1; j++) {
-                    products[j] = products[j + 1];
-                }
-                products[productCount - 1] = null;
-                productCount--;
-                System.out.println("Удален товар: " + productName);
-                return true;
+    public List<Product> removeProductByName(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            System.out.println("Нельзя удалить продукт с пустым именем");
+            return new ArrayList<>();
+        }
+        
+        List<Product> removedProducts = new ArrayList<>();
+        Iterator<Product> iterator = products.iterator();
+        
+        while (iterator.hasNext()) {
+            Product product = iterator.next();
+            if (product.getName().equalsIgnoreCase(name)) {
+                removedProducts.add(product);
+                iterator.remove();
+                System.out.println("Удален товар: " + product.getName());
             }
         }
-        System.out.println("Товар '" + productName + "' не найден в корзине");
-        return false;
+        
+        if (removedProducts.isEmpty()) {
+            System.out.println("Товар '" + name + "' не найден в корзине");
+        }
+        
+        return removedProducts;
     }
 
     // Метод получения общей стоимости корзины
     public int getTotalCost() {
         int total = 0;
-        for (int i = 0; i < productCount; i++) {
-            total += products[i].getPrice();
+        for (Product product : products) {
+            total += product.getPrice();
         }
         return total;
     }
@@ -56,14 +63,14 @@ public class ProductBasket {
 
     // Метод получения количества товаров
 public int getProductCount() {
-    return productCount;
+    return products.size();
 }
 
 // Метод подсчета специальных товаров
 public int getSpecialProductCount() {
     int count = 0;
-    for (int i = 0; i < productCount; i++) {
-        if (products[i].isSpecial()) {
+    for (Product product : products) {
+        if (product.isSpecial()) {
             count++;
         }
     }
@@ -72,14 +79,14 @@ public int getSpecialProductCount() {
 
 // Метод печати содержимого корзины (обновленный)
 public void printBasketContents() {
-    if (productCount == 0) {
+    if (products.isEmpty()) {
         System.out.println("в корзине пусто");
         return;
     }
 
     System.out.println("=== Содержимое корзины ===");
-    for (int i = 0; i < productCount; i++) {
-        System.out.println(products[i].toString());
+    for (Product product : products) {
+        System.out.println(product.toString());
     }
 
     System.out.println("Итого: " + getTotalCost());
@@ -88,8 +95,8 @@ public void printBasketContents() {
 
     // Метод проверки продукта в корзине по имени
     public boolean containsProductByName(String productName) {
-        for (int i = 0; i < productCount; i++) {
-            if (products[i].getName().equals(productName)) {
+        for (Product product : products) {
+            if (product.getName().equals(productName)) {
                 return true;
             }
         }
@@ -98,14 +105,14 @@ public void printBasketContents() {
 
 // Метод получения самого дорогого товара
 public Product getMostExpensiveProduct() {
-    if (productCount == 0) {
+    if (products.isEmpty()) {
         return null;
     }
 
-    Product mostExpensive = products[0];
-    for (int i = 1; i < productCount; i++) {
-        if (products[i].getPrice() > mostExpensive.getPrice()) {
-            mostExpensive = products[i];
+    Product mostExpensive = products.get(0);
+    for (int i = 1; i < products.size(); i++) {
+        if (products.get(i).getPrice() > mostExpensive.getPrice()) {
+            mostExpensive = products.get(i);
         }
     }
     return mostExpensive;
@@ -113,26 +120,23 @@ public Product getMostExpensiveProduct() {
 
 // Метод сортировки товаров по цене
 public void sortProductsByPrice() {
-    // Создаем временный массив для сортировки
-    Product[] temp = new Product[productCount];
-    for (int i = 0; i < productCount; i++) {
-        temp[i] = products[i];
-    }
+    // Создаем временный список для сортировки
+    List<Product> temp = new ArrayList<>(products);
 
     // Сортировка пузырьком
-    for (int i = 0; i < productCount - 1; i++) {
-        for (int j = 0; j < productCount - i - 1; j++) {
-            if (temp[j].getPrice() > temp[j + 1].getPrice()) {
-                Product swap = temp[j];
-                temp[j] = temp[j + 1];
-                temp[j + 1] = swap;
+    for (int i = 0; i < temp.size() - 1; i++) {
+        for (int j = 0; j < temp.size() - i - 1; j++) {
+            if (temp.get(j).getPrice() > temp.get(j + 1).getPrice()) {
+                Product swap = temp.get(j);
+                temp.set(j, temp.get(j + 1));
+                temp.set(j + 1, swap);
             }
         }
     }
 
-    // Копируем отсортированный массив обратно
-    for (int i = 0; i < productCount; i++) {
-        products[i] = temp[i];
+    // Копируем отсортированный список обратно
+    for (int i = 0; i < products.size(); i++) {
+        products.set(i, temp.get(i));
     }
     System.out.println("Товары отсортированы по цене");
 }

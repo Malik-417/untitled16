@@ -24,8 +24,8 @@ public class App {
         Article article2 = new Article("Как выбрать мыло", "Смотрите на состав и pH.");
         Article article3 = new Article("Как выбрать сыр", "Смотрите на состав и pH.");
 
-        // 3. Создаём поисковый движок (вместимость 10 элементов)
-        SearchEngine engine = new SearchEngine(10);
+        // 3. Создаём поисковый движок
+        SearchEngine engine = new SearchEngine();
 
         // 4. Добавляем товары и статьи в поиск
         engine.add(milk);
@@ -37,24 +37,24 @@ public class App {
 
         // 5. Тестируем поиск
         System.out.println("1. Поиск по запросу 'молоко':");
-        Searchable[] results1 = engine.search("молоко");
-        System.out.println(Arrays.toString(results1));
+        List<Searchable> results1 = engine.search("молоко");
+        System.out.println(results1);
 
         System.out.println("\n2. Поиск по запросу 'сыр':");
-        Searchable[] results2 = engine.search("сыр");
-        System.out.println(Arrays.toString(results2));
+        List<Searchable> results2 = engine.search("сыр");
+        System.out.println(results2);
 
         System.out.println("\n3. Поиск по запросу 'состав':");
-        Searchable[] results3 = engine.search("состав");
-        System.out.println(Arrays.toString(results3));
+        List<Searchable> results3 = engine.search("состав");
+        System.out.println(results3);
 
         System.out.println("\n4. Поиск по запросу 'техника' (нет совпадений):");
-        Searchable[] results4 = engine.search("техника");
-        System.out.println(Arrays.toString(results4));
+        List<Searchable> results4 = engine.search("техника");
+        System.out.println(results4);
 
         System.out.println("\n5. Поиск по пустому запросу:");
-        Searchable[] results5 = engine.search("");
-        System.out.println(Arrays.toString(results5));
+        List<Searchable> results5 = engine.search("");
+        System.out.println(results5);
 
         // 6. Демонстрация getStringRepresentation()
         System.out.println("\n6. Примеры строкового представления:");
@@ -83,9 +83,26 @@ public class App {
         System.out.println("\nСодержимое корзины:");
         basket.printBasketContents();
 
-        // Удаляем товар
-        System.out.println("\nУдаление товара 'Хлеб':");
-        basket.removeProductByName("Хлеб");
+        // Демонстрация удаления продукта по имени
+        System.out.println("\n=== Демонстрация удаления продукта по имени ===");
+        
+        // Сценарий 1: Удаление существующего продукта
+        System.out.println("\n--- Сценарий 1: Удаление существующего продукта ---");
+        List<Product> removedProducts1 = basket.removeProductByName("Хлеб");
+        System.out.println("Удаленные продукты:");
+        for (Product product : removedProducts1) {
+            System.out.println(product.toString());
+        }
+        System.out.println("\nСодержимое корзины после удаления:");
+        basket.printBasketContents();
+        
+        // Сценарий 2: Удаление несуществующего продукта
+        System.out.println("\n--- Сценарий 2: Удаление несуществующего продукта ---");
+        List<Product> removedProducts2 = basket.removeProductByName("Неcуществующий товар");
+        if (removedProducts2.isEmpty()) {
+            System.out.println("Список пуст");
+        }
+        System.out.println("\nСодержимое корзины после попытки удаления:");
         basket.printBasketContents();
 
         // Сортируем товары по цене
