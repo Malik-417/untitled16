@@ -4,6 +4,7 @@ import org.skypro.skyshop.exception.BestResultNotFoundException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TreeMap;
 
 /**
  * Движок для поиска по объектам типа Searchable.
@@ -22,17 +23,17 @@ public class SearchEngine {
         searchableItems.add(item);
     }
 
-    public List<Searchable> search(String query) {
+    public TreeMap<String, Searchable> search(String query) {
         if (query == null || query.trim().isEmpty()) {
-            return new ArrayList<>();
+            return new TreeMap<>();
         }
 
-        List<Searchable> results = new ArrayList<>();
+        TreeMap<String, Searchable> results = new TreeMap<>();
         
         for (Searchable item : searchableItems) {
             if (item.getSearchTerm().toLowerCase()
                     .contains(query.toLowerCase())) {
-                results.add(item);
+                results.put(item.getName(), item);
             }
         }
         

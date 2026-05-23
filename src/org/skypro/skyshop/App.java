@@ -10,6 +10,7 @@ import org.skypro.skyshop.basket.ProductBasket;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.TreeMap;
 
 public class App {
     public static void main(String[] args) {
@@ -38,24 +39,24 @@ public class App {
 
         // 5. Тестируем поиск
         System.out.println("1. Поиск по запросу 'молоко':");
-        List<Searchable> results1 = engine.search("молоко");
-        System.out.println(results1);
+        TreeMap<String, Searchable> results1 = engine.search("молоко");
+        System.out.println(results1.values());
 
         System.out.println("\n2. Поиск по запросу 'сыр':");
-        List<Searchable> results2 = engine.search("сыр");
-        System.out.println(results2);
+        TreeMap<String, Searchable> results2 = engine.search("сыр");
+        System.out.println(results2.values());
 
         System.out.println("\n3. Поиск по запросу 'состав':");
-        List<Searchable> results3 = engine.search("состав");
-        System.out.println(results3);
+        TreeMap<String, Searchable> results3 = engine.search("состав");
+        System.out.println(results3.values());
 
         System.out.println("\n4. Поиск по запросу 'техника' (нет совпадений):");
-        List<Searchable> results4 = engine.search("техника");
-        System.out.println(results4);
+        TreeMap<String, Searchable> results4 = engine.search("техника");
+        System.out.println(results4.values());
 
         System.out.println("\n5. Поиск по пустому запросу:");
-        List<Searchable> results5 = engine.search("");
-        System.out.println(results5);
+        TreeMap<String, Searchable> results5 = engine.search("");
+        System.out.println(results5.values());
 
         // 6. Демонстрация getStringRepresentation()
         System.out.println("\n6. Примеры строкового представления:");

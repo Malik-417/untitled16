@@ -3,14 +3,16 @@ package org.skypro.skyshop.basket;
 import org.skypro.skyshop.product.Product;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 public class ProductBasket {
-    private final List<Product> products;
+    private final Map<String, List<Product>> products;
 
     public ProductBasket() {
-        this.products = new ArrayList<>();
+        this.products = new HashMap<>();
     }
 
 
@@ -20,7 +22,9 @@ public class ProductBasket {
             System.out.println("Нельзя добавить null продукт");
             return;
         }
-        products.add(product);
+        
+        // Используем computeIfAbsent для создания списка при необходимости
+        products.computeIfAbsent(product.getName(), k -> new ArrayList<>()).add(product);
         System.out.println("Добавлен товар: " + product.getName());
     }
 
@@ -31,20 +35,15 @@ public class ProductBasket {
             return new ArrayList<>();
         }
         
-        List<Product> removedProducts = new ArrayList<>();
-        Iterator<Product> iterator = products.iterator();
+        List<Product> removedProducts = products.remove(name);
         
-        while (iterator.hasNext()) {
-            Product product = iterator.next();
-            if (product.getName().equalsIgnoreCase(name)) {
-                removedProducts.add(product);
-                iterator.remove();
+        if (removedProducts != null && !removedProducts.isEmpty()) {
+            for (Product product : removedProducts) {
                 System.out.println("Удален товар: " + product.getName());
             }
-        }
-        
-        if (removedProducts.isEmpty()) {
+        } else {
             System.out.println("Товар '" + name + "' не найден в корзине");
+            removedProducts = new ArrayList<>();
         }
         
         return removedProducts;
@@ -53,8 +52,10 @@ public class ProductBasket {
     // Метод получения общей стоимости корзины
     public int getTotalCost() {
         int total = 0;
-        for (Product product : products) {
-            total += product.getPrice();
+        for (List<Product> productList : products.values()) {
+            for (Product product : productList) {
+                total += product.getPrice();
+            }
         }
         return total;
     }
@@ -63,15 +64,21 @@ public class ProductBasket {
 
     // Метод получения количества товаров
 public int getProductCount() {
-    return products.size();
+    int count = 0;
+    for (List<Product> productList : products.values()) {
+        count += productList.size();
+    }
+    return count;
 }
 
 // Метод подсчета специальных товаров
 public int getSpecialProductCount() {
     int count = 0;
-    for (Product product : products) {
-        if (product.isSpecial()) {
-            count++;
+    for (List<Product> productList : products.values()) {
+        for (Product product : productList) {
+            if (product.isSpecial()) {
+                count++;
+            }
         }
     }
     return count;
@@ -85,8 +92,10 @@ public void printBasketContents() {
     }
 
     System.out.println("=== Содержимое корзины ===");
-    for (Product product : products) {
-        System.out.println(product.toString());
+    for (List<Product> productList : products.values()) {
+        for (Product product : productList) {
+            System.out.println(product.toString());
+        }
     }
 
     System.out.println("Итого: " + getTotalCost());
@@ -95,12 +104,7 @@ public void printBasketContents() {
 
     // Метод проверки продукта в корзине по имени
     public boolean containsProductByName(String productName) {
-        for (Product product : products) {
-            if (product.getName().equals(productName)) {
-                return true;
-            }
-        }
-        return false;
+        return products.containsKey(productName);
     }
 
 // Метод получения самого дорогого товара
@@ -109,10 +113,13 @@ public Product getMostExpensiveProduct() {
         return null;
     }
 
-    Product mostExpensive = products.get(0);
-    for (int i = 1; i < products.size(); i++) {
-        if (products.get(i).getPrice() > mostExpensive.getPrice()) {
-            mostExpensive = products.get(i);
+    Product mostExpensive = null;
+    
+    for (List<Product> productList : products.values()) {
+        for (Product product : productList) {
+            if (mostExpensive == null || product.getPrice() > mostExpensive.getPrice()) {
+                mostExpensive = product;
+            }
         }
     }
     return mostExpensive;
@@ -121,7 +128,12 @@ public Product getMostExpensiveProduct() {
 // Метод сортировки товаров по цене
 public void sortProductsByPrice() {
     // Создаем временный список для сортировки
-    List<Product> temp = new ArrayList<>(products);
+    List<Product> temp = new ArrayList<>();
+    
+    // Собираем все продукты из мапы
+    for (List<Product> productList : products.values()) {
+        temp.addAll(productList);
+    }
 
     // Сортировка пузырьком
     for (int i = 0; i < temp.size() - 1; i++) {
@@ -133,11 +145,15 @@ public void sortProductsByPrice() {
             }
         }
     }
-
-    // Копируем отсортированный список обратно
-    for (int i = 0; i < products.size(); i++) {
-        products.set(i, temp.get(i));
+    
+    // Очищаем текущую мапу
+    products.clear();
+    
+    // Добавляем отсортированные продукты обратно
+    for (Product product : temp) {
+        products.computeIfAbsent(product.getName(), k -> new ArrayList<>()).add(product);
     }
+    
     System.out.println("Товары отсортированы по цене");
 }
 }
