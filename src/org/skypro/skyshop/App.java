@@ -211,7 +211,17 @@ public class App {
         engine.add(article4);
         engine.add(article5);
 
-        // Тестируем поиск самого подходящего элемента
+        // Тестирование поиска самого подходящего элемента
+        System.out.println("\n=== Тестирование поиска самого подходящего элемента ===");
+
+        // Добавляем дополнительные статьи для тестирования
+        Article article4 = new Article("Молоко", "Молоко - полезный продукт. Молоко содержит кальций. Молоко укрепляет кости.");
+        Article article5 = new Article("Сыр", "Сыр - вкусный продукт. Сыр содержит белок. Сыр можно есть с хлебом.");
+        engine.add(article4);
+        engine.add(article5);
+
+        // Сценарий 1: когда нужный объект существует
+        System.out.println("\n--- Сценарий 1: Найден подходящий результат ---");
         try {
             Searchable bestMatch1 = engine.findBestMatch("молоко");
             System.out.println("Самый подходящий элемент для 'молоко': " + bestMatch1.getName());
@@ -226,9 +236,11 @@ public class App {
             System.out.println("Ошибка: " + e.getMessage());
         }
 
+        // Сценарий 2: когда метод выбрасывает исключение
+        System.out.println("\n--- Сценарий 2: Не найден подходящий результат ---");
         try {
-            Searchable bestMatch3 = engine.findBestMatch("состав");
-            System.out.println("Самый подходящий элемент для 'состав': " + bestMatch3.getName());
+            Searchable bestMatch3 = engine.findBestMatch("техника");
+            System.out.println("Самый подходящий элемент для 'техника': " + bestMatch3.getName());
         } catch (BestResultNotFoundException e) {
             System.out.println("Ошибка: " + e.getMessage());
         }
