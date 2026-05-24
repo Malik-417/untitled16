@@ -51,37 +51,31 @@ public class ProductBasket {
 
     // Метод получения общей стоимости корзины
     public int getTotalCost() {
-        int total = 0;
-        for (List<Product> productList : products.values()) {
-            for (Product product : productList) {
-                total += product.getPrice();
-            }
-        }
-        return total;
+        return products.values().stream()
+                .flatMap(java.util.Collection::stream)
+                .mapToInt(Product::getPrice)
+                .sum();
     }
 
 
 
     // Метод получения количества товаров
 public int getProductCount() {
-    int count = 0;
-    for (List<Product> productList : products.values()) {
-        count += productList.size();
-    }
-    return count;
+    return (int) products.values().stream()
+            .flatMap(java.util.Collection::stream)
+            .count();
 }
 
 // Метод подсчета специальных товаров
+private long getSpecialCount() {
+    return products.values().stream()
+            .flatMap(java.util.Collection::stream)
+            .filter(Product::isSpecial)
+            .count();
+}
+
 public int getSpecialProductCount() {
-    int count = 0;
-    for (List<Product> productList : products.values()) {
-        for (Product product : productList) {
-            if (product.isSpecial()) {
-                count++;
-            }
-        }
-    }
-    return count;
+    return (int) getSpecialCount();
 }
 
 // Метод печати содержимого корзины (обновленный)
@@ -92,11 +86,9 @@ public void printBasketContents() {
     }
 
     System.out.println("=== Содержимое корзины ===");
-    for (List<Product> productList : products.values()) {
-        for (Product product : productList) {
-            System.out.println(product.toString());
-        }
-    }
+    products.values().stream()
+            .flatMap(java.util.Collection::stream)
+            .forEach(System.out::println);
 
     System.out.println("Итого: " + getTotalCost());
     System.out.println("Специальных товаров: " + getSpecialProductCount());
@@ -109,50 +101,27 @@ public void printBasketContents() {
 
 // Метод получения самого дорогого товара
 public Product getMostExpensiveProduct() {
-    if (products.isEmpty()) {
-        return null;
-    }
-
-    Product mostExpensive = null;
-    
-    for (List<Product> productList : products.values()) {
-        for (Product product : productList) {
-            if (mostExpensive == null || product.getPrice() > mostExpensive.getPrice()) {
-                mostExpensive = product;
-            }
-        }
-    }
-    return mostExpensive;
+    return products.values().stream()
+            .flatMap(java.util.Collection::stream)
+            .max(java.util.Comparator.comparing(Product::getPrice))
+            .orElse(null);
 }
 
 // Метод сортировки товаров по цене
 public void sortProductsByPrice() {
-    // Создаем временный список для сортировки
-    List<Product> temp = new ArrayList<>();
-    
-    // Собираем все продукты из мапы
-    for (List<Product> productList : products.values()) {
-        temp.addAll(productList);
-    }
-
-    // Сортировка пузырьком
-    for (int i = 0; i < temp.size() - 1; i++) {
-        for (int j = 0; j < temp.size() - i - 1; j++) {
-            if (temp.get(j).getPrice() > temp.get(j + 1).getPrice()) {
-                Product swap = temp.get(j);
-                temp.set(j, temp.get(j + 1));
-                temp.set(j + 1, swap);
-            }
-        }
-    }
+    // Собираем все продукты из мапы и сортируем их
+    List<Product> sortedProducts = products.values().stream()
+            .flatMap(java.util.Collection::stream)
+            .sorted(java.util.Comparator.comparing(Product::getPrice))
+            .toList();
     
     // Очищаем текущую мапу
     products.clear();
     
     // Добавляем отсортированные продукты обратно
-    for (Product product : temp) {
-        products.computeIfAbsent(product.getName(), k -> new ArrayList<>()).add(product);
-    }
+    sortedProducts.forEach(product -> 
+        products.computeIfAbsent(product.getName(), k -> new ArrayList<>()).add(product)
+    );
     
     System.out.println("Товары отсортированы по цене");
 }

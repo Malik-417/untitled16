@@ -29,16 +29,9 @@ public class SearchEngine {
             return new TreeSet<>(createComparator());
         }
 
-        TreeSet<Searchable> results = new TreeSet<>(createComparator());
-        
-        for (Searchable item : searchableItems) {
-            if (item.getSearchTerm().toLowerCase()
-                    .contains(query.toLowerCase())) {
-                results.add(item);
-            }
-        }
-        
-        return results;
+        return searchableItems.stream()
+                .filter(item -> item.getSearchTerm().toLowerCase().contains(query.toLowerCase()))
+                .collect(java.util.stream.Collectors.toCollection(() -> new TreeSet<>(createComparator())));
     }
 
     private Comparator<Searchable> createComparator() {
