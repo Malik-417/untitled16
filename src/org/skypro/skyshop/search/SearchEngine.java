@@ -2,18 +2,18 @@ package org.skypro.skyshop.search;
 
 import org.skypro.skyshop.exception.BestResultNotFoundException;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
  * Движок для поиска по объектам типа Searchable.
  */
 public class SearchEngine {
-    private final List<Searchable> searchableItems;
+    private final Set<Searchable> searchableItems;
 
     public SearchEngine() {
-        this.searchableItems = new ArrayList<>();
+        this.searchableItems = new HashSet<>();
     }
 
     public void add(Searchable item) {
@@ -23,21 +23,34 @@ public class SearchEngine {
         searchableItems.add(item);
     }
 
-    public TreeMap<String, Searchable> search(String query) {
+    import java.util.Comparator;
+import java.util.TreeSet;
+
+public TreeSet<Searchable> search(String query) {
         if (query == null || query.trim().isEmpty()) {
-            return new TreeMap<>();
+            return new TreeSet<>(createComparator());
         }
 
-        TreeMap<String, Searchable> results = new TreeMap<>();
+        TreeSet<Searchable> results = new TreeSet<>(createComparator());
         
         for (Searchable item : searchableItems) {
             if (item.getSearchTerm().toLowerCase()
                     .contains(query.toLowerCase())) {
-                results.put(item.getName(), item);
+                results.add(item);
             }
         }
         
         return results;
+    }
+
+    private Comparator<Searchable> createComparator() {
+        return (o1, o2) -> {
+            int lengthComparison = Integer.compare(o2.getName().length(), o1.getName().length());
+            if (lengthComparison != 0) {
+                return lengthComparison;
+            }
+            return o1.getName().compareTo(o2.getName());
+        };
     }
 
     public Searchable findBestMatch(String search) throws BestResultNotFoundException {
