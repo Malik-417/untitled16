@@ -2,9 +2,10 @@ package org.skypro.skyshop.search;
 
 import org.skypro.skyshop.exception.BestResultNotFoundException;
 
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * Движок для поиска по объектам типа Searchable.
@@ -23,10 +24,7 @@ public class SearchEngine {
         searchableItems.add(item);
     }
 
-    import java.util.Comparator;
-import java.util.TreeSet;
-
-public TreeSet<Searchable> search(String query) {
+    public TreeSet<Searchable> search(String query) {
         if (query == null || query.trim().isEmpty()) {
             return new TreeSet<>(createComparator());
         }
